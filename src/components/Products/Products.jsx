@@ -3,6 +3,18 @@ import "./Products.css";
 import { useSelector, useDispatch } from "react-redux";
 import { increamentCart, decreamentCart } from "../cart/cartSlice";
 
+// Group Products by Category (outside the component so useEffect has no missing dependency)
+const groupByCategory = (arr) => {
+    const grouped = {};
+    arr.forEach((product) => {
+        if (!grouped[product.category]) {
+            grouped[product.category] = [];
+        }
+        grouped[product.category].push(product);
+    });
+    return grouped;
+};
+
 const Products = () => {
     const carts = useSelector((store) => store.cart.item);
     const dispatch = useDispatch();
@@ -17,31 +29,18 @@ const Products = () => {
         return map;
     }, [carts]);
 
-    // Group Products by Category
-    const groupByCategory = (arr) => {
-        const grouped = {};
-        arr.forEach((product) => {
-            if (!grouped[product.category]) {
-                grouped[product.category] = [];
-            }
-            grouped[product.category].push(product);
-        });
-        return grouped;
-    };
-
-    // Fetch API
-    const fetchData = async () => {
-        try {
-            const response = await fetch("https://dummyjson.com/products");
-            const data = await response.json();
-            const grouped = groupByCategory(data.products);
-            setProductsByCategory(grouped);
-        } catch (error) {
-            console.log(error);
-        }
-    };
-
+    // Fetch API (defined inside useEffect so the dependency array is complete)
     useEffect(() => {
+        const fetchData = async () => {
+            try {
+                const response = await fetch("https://dummyjson.com/products");
+                const data = await response.json();
+                setProductsByCategory(groupByCategory(data.products));
+            } catch (error) {
+                console.log(error);
+            }
+        };
+
         fetchData();
     }, []);
 
@@ -57,7 +56,7 @@ const Products = () => {
                         {products.map((product) => {
                             const count = cartLookup[product.id] || 0;
                             // Calculate a fake MRP and discount for the UI
-                            const mrp = Math.floor(product.price * 1.5); 
+                            const mrp = Math.floor(product.price * 1.5);
                             const discountPercent = Math.round(((mrp - product.price) / mrp) * 100);
 
                             return (

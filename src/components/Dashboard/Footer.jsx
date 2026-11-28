@@ -32,11 +32,11 @@ function Footer() {
                                 {/* Social links */}
                                 <div>
                                     <h4>Contact us</h4>
-                                    <a href="#"><img  style={{width:"30px",height:"30px", margin:"5px 5px 5px 0px",padding:"5px",cursor:"pointer"}}  src={insta} ></img></a>
-                                    <a href="#"><img  style={{width:"30px",height:"30px", margin:"5px",padding:"5px",cursor:"pointer"}}  src={whatsapp}></img></a>
-                                    <a href="#"><img  style={{width:"30px",height:"30px", margin:"5px",padding:"5px",cursor:"pointer"}}  src={linkedln} ></img></a>
-                                    <a href="#"><img  style={{width:"30px",height:"30px", margin:"5px",padding:"5px",cursor:"pointer"}}  src={youtube} ></img></a>
-                                    <a href="#"><img  style={{width:"30px",height:"30px", margin:"5px",padding:"5px",cursor:"pointer"}}  src={twitter}  ></img></a>
+                                    <a href="#"><img alt="Instagram" style={{ width: "30px", height: "30px", margin: "5px 5px 5px 0px", padding: "5px", cursor: "pointer" }} src={insta} ></img></a>
+                                    <a href="#"><img alt="WhatsApp" style={{ width: "30px", height: "30px", margin: "5px", padding: "5px", cursor: "pointer" }} src={whatsapp}></img></a>
+                                    <a href="#"><img alt="LinkedIn" style={{ width: "30px", height: "30px", margin: "5px", padding: "5px", cursor: "pointer" }} src={linkedln} ></img></a>
+                                    <a href="#"><img alt="YouTube" style={{ width: "30px", height: "30px", margin: "5px", padding: "5px", cursor: "pointer" }} src={youtube} ></img></a>
+                                    <a href="#"><img alt="Twitter" style={{ width: "30px", height: "30px", margin: "5px", padding: "5px", cursor: "pointer" }} src={twitter}  ></img></a>
                                 </div>
                             </div>
                         </div>
