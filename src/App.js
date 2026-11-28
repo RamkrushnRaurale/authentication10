@@ -70,7 +70,7 @@ function App() {
 
     <AuthProvider>
 
-      <BrowserRouter basename="/Authentication">
+      <BrowserRouter>
 
         <Routes>
 
