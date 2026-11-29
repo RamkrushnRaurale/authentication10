@@ -99,7 +99,7 @@ function SideBar() {
                     <li className="sidebar-item">
                         <Link className="sidebar-link" to="//" onClick={closeMobileDrawer}>
                             <img src={LogoImg} alt="Logo" className="sidebar-logo" />
-                            <span className="sidebar-text">CodeRama</span>
+                            <span className="sidebar-text">My App</span>
                         </Link>
                     </li>
 

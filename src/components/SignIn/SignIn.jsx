@@ -61,7 +61,7 @@ export default function SignIn() {
 
         setLoading(false);
         setMessage(
-          "Server unavailable. Use Offline Credentials: admin@gmail.com / admin@123"
+          "Please complete the sign-up process and create your account before proceeding."
         );
         setTimeout(() => setMessage(""), 5000);
         return;
