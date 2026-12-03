@@ -1025,3 +1025,70 @@ body {
         justify-content: space-between;
     }
 }
+/* ============================================================
+   SUBMENU STYLES (NEW)
+   ============================================================ */
+.sidebar-link.submenu-toggle {
+    cursor: pointer;
+    position: relative;
+    user-select: none;
+}
+
+/* Push arrow to the right */
+.sidebar-link .arrow-icon {
+    margin-left: auto;
+    font-size: 12px;
+    transition: transform 0.3s ease;
+}
+
+.sidebar-link .arrow-icon.open {
+    transform: rotate(180deg);
+}
+
+/* Submenu container */
+.sidebar-submenu {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-in-out;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* Open state */
+.sidebar-submenu.open {
+    max-height: 250px; /* Adjust if you have more items */
+}
+
+/* Submenu links */
+.sidebar-submenu li a {
+    display: block;
+    padding: 10px 15px 10px 49px; /* Indent to align with text */
+    color: #d1d9e6;
+    text-decoration: none;
+    font-size: 13px;
+    transition: background 0.2s, color 0.2s;
+}
+
+.sidebar-submenu li a:hover {
+    color: #ffffff;
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* ============================================================
+   SUBMENU BEHAVIOR WHEN SIDEBAR IS COLLAPSED (Desktop)
+   ============================================================ */
+@media (hover: hover) and (min-width: 769px) {
+    #sidebar.collapsed .sidebar-submenu {
+        display: none;
+    }
+    
+    #sidebar.collapsed .arrow-icon {
+        display: none;
+    }
+    
+    #sidebar.collapsed .submenu-toggle {
+        pointer-events: none;
+    }
+}
