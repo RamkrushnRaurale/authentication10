@@ -25,6 +25,18 @@ export default function SignIn() {
     }, 2500);
   };
 
+  // Helper to show the sign-up message and optionally redirect
+  const showSignUpMessage = (redirect = false) => {
+    setLoading(false);
+    setMessage(
+      "Please complete the sign-up process and create your account before proceeding."
+    );
+    setTimeout(() => {
+      setMessage("");
+      if (redirect) navigate("/SignUp");
+    }, 5000);
+  };
+
   const handleLogin = async (e) => {
     e.preventDefault();
     if (loading) return;
@@ -59,16 +71,29 @@ export default function SignIn() {
           return;
         }
 
-        setLoading(false);
-        setMessage(
-          "Please complete the sign-up process and create your account before proceeding."
-        );
-        setTimeout(() => setMessage(""), 5000);
+        showSignUpMessage();
         return;
       }
 
+      /* ================= USER NOT FOUND ================= */
+      const serverMessage = err.response?.data?.message || "";
+      const status = err.response?.status;
+      const lowerMsg = serverMessage.toLowerCase();
+
+      const isUserNotFound =
+        status === 404 ||
+        lowerMsg.includes("user not found") ||
+        lowerMsg.includes("not found");
+
+      if (isUserNotFound) {
+        // Show your custom message and send them to Sign Up
+        showSignUpMessage(true);
+        return;
+      }
+
+      /* ================= FALLBACK (wrong password, etc.) ================= */
       setLoading(false);
-      alert(err.response?.data?.message || "Login Failed");
+      alert(serverMessage || "Login Failed");
     }
   };
 
@@ -298,14 +323,14 @@ const styles = {
     fontWeight: "bold",
   },
 
-   /* ================= RAINBOW LOADER STYLES ================= */
+  /* ================= RAINBOW LOADER STYLES ================= */
   loaderOverlay: {
     position: "fixed",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    background: "rgba(20, 0, 77, 0.7)", // Slightly darker background for better contrast
+    background: "rgba(20, 0, 77, 0.7)",
     backdropFilter: "blur(6px)",
     WebkitBackdropFilter: "blur(6px)",
     display: "flex",
@@ -331,38 +356,37 @@ const styles = {
     height: "70px",
   },
 
-  // Outer Ring: Rainbow colors
   spinnerRing: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
     bottom: 0,
-    border: "5px solid transparent", // Make base transparent
-    borderTop:"5px solid #4b0082", // Red
-    borderRight: "5px solid #ffa500", // Orange
-    borderBottom: "5px solid #ee82ee", // Yellow
-    borderLeft: "5px solid #00ff00", // Green
+    border: "5px solid transparent",
+    borderTop: "5px solid #b561f1",
+    borderRight: "5px solid #ca629f",
+    borderBottom: "5px solid #5f5dc5",
+    borderLeft: "5px solid #0de00d",
     borderRadius: "50%",
     animation: "spin 0.9s linear infinite",
-    boxShadow: "0 0 15px rgba(255, 0, 0, 0.4), 0 0 15px rgba(0, 255, 0, 0.4)", // Glow effect
+    boxShadow:
+      "0 0 15px rgba(255, 0, 0, 0.4), 0 0 15px rgba(0, 255, 0, 0.4)",
   },
 
-  // Inner Ring: Reverse rainbow colors
   spinnerRingInner: {
     position: "absolute",
     top: "12px",
     left: "12px",
     right: "12px",
     bottom: "12px",
-    border: "4px solid transparent",
-    borderTop: "4px solid #0000ff", // Blue
-    borderRight: "4px solid #4b0082", // Indigo
-    borderBottom: "4px solid #ee82ee", // Violet
-    borderLeft: "4px solid #4b0082", // Red
+   border: "4px solid transparent",
+    borderTop: "5px solid #9342cc",
+    borderRight: "5px solid #1fa4cc",
+    borderBottom: "5px solid #5f5ebd",
+    borderLeft: "5px solid #ffa500",
     borderRadius: "50%",
     animation: "spin-reverse 1.2s linear infinite",
-    boxShadow: "0 0 10px rgba(0, 0, 255, 0.5)", // Blue glow
+    boxShadow: "0 0 10px rgba(0, 0, 255, 0.5)",
   },
 
   loaderText: {
@@ -370,7 +394,6 @@ const styles = {
     marginBottom: 0,
     fontSize: "16px",
     fontWeight: "700",
-    // Rainbow Gradient Text
     background: "linear-gradient(90deg,  #0000ff, #4b0082, #ee82ee)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
@@ -380,8 +403,8 @@ const styles = {
   loaderDots: {
     margin: "4px 0 0 0",
     letterSpacing: "4px",
-    // Rainbow Gradient Dots
-    background: "linear-gradient(90deg, #ff0000, #ffa500, #ffff00,  #0000ff, #4b0082, #ee82ee)",
+    background:
+      "linear-gradient(90deg, #ff0000, , #ffff00,  #0000ff, #4b0082, #ee82ee)",
     WebkitBackgroundClip: "text",
     WebkitTextFillColor: "transparent",
     fontSize: "20px",
