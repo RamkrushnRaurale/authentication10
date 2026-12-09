@@ -14,7 +14,10 @@ const app = express();
 
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: [
+      "http://localhost:3000",
+      "https://authentication10.vercel.app"
+    ],
     credentials: true,
   })
 );

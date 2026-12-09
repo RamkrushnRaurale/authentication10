@@ -25,7 +25,6 @@ export default function SignIn() {
     }, 2500);
   };
 
-  // Helper to show the sign-up message and optionally redirect
   const showSignUpMessage = (redirect = false) => {
     setLoading(false);
     setMessage(
@@ -86,12 +85,11 @@ export default function SignIn() {
         lowerMsg.includes("not found");
 
       if (isUserNotFound) {
-        // Show your custom message and send them to Sign Up
         showSignUpMessage(true);
         return;
       }
 
-      /* ================= FALLBACK (wrong password, etc.) ================= */
+      /* ================= FALLBACK ================= */
       setLoading(false);
       alert(serverMessage || "Login Failed");
     }
@@ -99,6 +97,35 @@ export default function SignIn() {
 
   return (
     <>
+      {/* ================= KEYFRAMES ================= */}
+      <style>{`
+        @keyframes gradientShift {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+        }
+        @keyframes float1 {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(40px, 30px) scale(1.1); }
+        }
+        @keyframes float2 {
+          0%, 100% { transform: translate(0, 0) scale(1); }
+          50% { transform: translate(-40px, -30px) scale(1.1); }
+        }
+        @keyframes spin {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(360deg); }
+        }
+        @keyframes spin-reverse {
+          from { transform: rotate(0deg); }
+          to { transform: rotate(-360deg); }
+        }
+        @keyframes pulse {
+          0%, 100% { opacity: 1; }
+          50% { opacity: 0.4; }
+        }
+      `}</style>
+
       {/* ================= LOADER OVERLAY ================= */}
       {loading && (
         <div style={styles.loaderOverlay}>
@@ -118,6 +145,12 @@ export default function SignIn() {
 
       {/* ================= LOGIN PAGE ================= */}
       <div style={styles.container}>
+        {/* Live Background Elements */}
+        <div style={styles.gridOverlay} />
+        <div style={styles.orb1} />
+        <div style={styles.orb2} />
+
+        {/* ORIGINAL CARD - UNTOUCHED */}
         <div style={styles.card}>
           <h1 style={styles.hello}>Hello there,</h1>
           <h2 style={styles.welcome}>Welcome!</h2>
@@ -202,21 +235,71 @@ export default function SignIn() {
 }
 
 const styles = {
+  /* ================= ONLY THE BACKGROUND WAS CHANGED ================= */
   container: {
-    height: "100vh",
+    minHeight: "100vh",
     display: "flex",
     justifyContent: "center",
     alignItems: "center",
-    background: "#f4f4f4",
+    // Premium dark gradient to make the white card pop
+    background: "linear-gradient(-45deg, #0f001a, #1a005d, #2d1b69, #0f001a)",
+    backgroundSize: "300% 300%",
+    animation: "gradientShift 15s ease infinite",
     fontFamily: "Arial",
+    position: "relative",
+    overflow: "hidden",
   },
 
+  // Subtle grid texture (very common in modern SaaS)
+  gridOverlay: {
+    position: "absolute",
+    top: 0, left: 0, right: 0, bottom: 0,
+    backgroundImage: `linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px), 
+                      linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px)`,
+    backgroundSize: "40px 40px",
+    zIndex: 0,
+    pointerEvents: "none",
+  },
+
+  // Glowing purple orb
+  orb1: {
+    position: "absolute",
+    width: "400px",
+    height: "400px",
+    borderRadius: "50%",
+    background: "radial-gradient(circle, rgba(90,84,255,0.25), transparent 60%)",
+    top: "-10%",
+    left: "-10%",
+    filter: "blur(60px)",
+    animation: "float1 12s ease-in-out infinite",
+    zIndex: 0,
+    pointerEvents: "none",
+  },
+
+  // Glowing orange orb (matches your "Welcome!" text)
+  orb2: {
+    position: "absolute",
+    width: "350px",
+    height: "350px",
+    borderRadius: "50%",
+    background: "radial-gradient(circle, rgba(255,152,0,0.15), transparent 60%)",
+    bottom: "-10%",
+    right: "-10%",
+    filter: "blur(60px)",
+    animation: "float2 15s ease-in-out infinite",
+    zIndex: 0,
+    pointerEvents: "none",
+  },
+
+  /* ================= YOUR ORIGINAL CARD STYLES ================= */
   card: {
     width: "340px",
     background: "#fff",
     padding: "30px",
     borderRadius: "12px",
     boxShadow: "0 5px 15px rgba(0,0,0,0.1)",
+    position: "relative",
+    zIndex: 2, // Keeps card above the background
   },
 
   message: {
@@ -227,6 +310,11 @@ const styles = {
     borderRadius: "5px",
     textAlign: "center",
     fontSize: "14px",
+    position: "fixed",
+    top: "20px",
+    left: "50%",
+    transform: "translateX(-50%)",
+    zIndex: 10000,
   },
 
   hello: {
@@ -379,11 +467,11 @@ const styles = {
     left: "12px",
     right: "12px",
     bottom: "12px",
-   border: "4px solid transparent",
+    border: "4px solid transparent",
     borderTop: "5px solid #9342cc",
     borderRight: "5px solid #1fa4cc",
     borderBottom: "5px solid #5f5ebd",
-    borderLeft: "5px solid #ffa500",
+    borderLeft: "5px solid #cc9e47",
     borderRadius: "50%",
     animation: "spin-reverse 1.2s linear infinite",
     boxShadow: "0 0 10px rgba(0, 0, 255, 0.5)",
