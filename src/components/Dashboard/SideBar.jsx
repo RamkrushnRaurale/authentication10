@@ -1,7 +1,6 @@
-import React, { useMemo, useState, useEffect } from "react";
+import React, { useMemo, useState, useEffect, useRef } from "react";
 import { useNavigate, Outlet, useLocation } from "react-router-dom";
 
-import searchImg from "../Assets/Images/search.jpg";
 import "./SideBar.css";
 
 import Footer from "./Footer";
@@ -13,18 +12,39 @@ import { increamentCart, decreamentCart } from "../cart/cartSlice";
 import { useAuth } from "../SignIn/AuthContext";
 
 import SideBarMenu from "./SideBarMenu";
+import DashboardSearchContext from "./DashboardSearchContext";
 
 function SideBar() {
     const carts = useSelector((store) => store.cart.item);
     const dispatch = useDispatch();
     const navigate = useNavigate();
     const location = useLocation();
-    const { logout } = useAuth();
+    const { logout, user } = useAuth();
 
     const [collapsed, setCollapsed] = useState(false);
     const [mobileOpen, setMobileOpen] = useState(false);
     const [showCart, setShowCart] = useState(false);
+    const [checkoutStep, setCheckoutStep] = useState("cart");
+    const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
     const [showProfileMenu, setShowProfileMenu] = useState(false);
+    const [searchQuery, setSearchQuery] = useState(
+        () => new URLSearchParams(window.location.search).get("search") || ""
+    );
+    const [showSearchResults, setShowSearchResults] = useState(false);
+    const profileMenuRef = useRef(null);
+    const searchRef = useRef(null);
+
+    const normalizedQuery = searchQuery.trim().toLowerCase();
+
+    const profileName = user?.username || user?.name || user?.email || "Guest";
+    const profileInitials = user
+        ? profileName
+            .split(/\s+/)
+            .map((part) => part[0])
+            .join("")
+            .slice(0, 2)
+            .toUpperCase()
+        : "";
 
     useEffect(() => {
         const onResize = () => {
@@ -35,11 +55,41 @@ function SideBar() {
     }, []);
 
     useEffect(() => {
+        setShowProfileMenu(false);
+        setShowCart(false);
+        setCheckoutStep("cart");
+    }, [location.pathname]);
+
+    useEffect(() => {
         document.body.style.overflow = mobileOpen ? "hidden" : "";
         return () => {
             document.body.style.overflow = "";
         };
     }, [mobileOpen]);
+
+    useEffect(() => {
+        const handlePointerDown = (event) => {
+            if (profileMenuRef.current && !profileMenuRef.current.contains(event.target)) {
+                setShowProfileMenu(false);
+            }
+            if (searchRef.current && !searchRef.current.contains(event.target)) {
+                setShowSearchResults(false);
+            }
+        };
+        const handleKeyDown = (event) => {
+            if (event.key === "Escape") {
+                setShowProfileMenu(false);
+                setShowSearchResults(false);
+            }
+        };
+
+        document.addEventListener("pointerdown", handlePointerDown);
+        document.addEventListener("keydown", handleKeyDown);
+        return () => {
+            document.removeEventListener("pointerdown", handlePointerDown);
+            document.removeEventListener("keydown", handleKeyDown);
+        };
+    }, []);
 
     const handleToggleSidebar = () => {
         if (window.innerWidth <= 768) {
@@ -52,8 +102,24 @@ function SideBar() {
     const closeMobileDrawer = () => setMobileOpen(false);
 
     const handleLogout = () => {
+        setShowProfileMenu(false);
         logout();
         navigate("/SignIn");
+    };
+
+    const handleSearchSubmit = (event) => {
+        event.preventDefault();
+        if (!normalizedQuery) return;
+
+        setShowSearchResults(false);
+        setShowCart(false);
+        navigate(`/Dashboard/Products?search=${encodeURIComponent(searchQuery.trim())}`);
+    };
+
+    const handleProfileNavigation = (path) => {
+        setShowProfileMenu(false);
+        setShowCart(false);
+        navigate(path);
     };
 
     const count = useMemo(
@@ -93,6 +159,7 @@ function SideBar() {
                 <SideBarMenu closeMobileDrawer={closeMobileDrawer} />
             </aside>
 
+            <DashboardSearchContext.Provider value={searchQuery}>
             <div className="main">
                 <nav className="navbar navbar-light px-3 border-bottom d-flex justify-content-between align-items-center">
                     <button
@@ -105,23 +172,76 @@ function SideBar() {
                     </button>
 
                     <div className="d-flex align-items-center ms-auto nav-actions">
-                        <div className="nav-search me-3">
-                            <div className="search-wrap">
+                        <div className="nav-search me-3" ref={searchRef}>
+                            <form
+                                className="search-wrap"
+                                role="search"
+                                onSubmit={handleSearchSubmit}
+                            >
                                 <div className="search-input">
-                                    <img
-                                        src={searchImg}
-                                        alt="Search"
-                                        className="search-icon"
+                                    <input
+                                        type="text"
+                                        inputMode="search"
+                                        placeholder="Search Now"
+                                        aria-label="Search products"
+                                        aria-controls="dashboard-search-results"
+                                        aria-expanded={showSearchResults && Boolean(normalizedQuery)}
+                                        value={searchQuery}
+                                        onFocus={() => setShowSearchResults(true)}
+                                        onChange={(event) => {
+                                            setSearchQuery(event.target.value);
+                                            setShowSearchResults(true);
+                                        }}
                                     />
-                                    <input type="search" placeholder="Search..." />
+                                    {searchQuery && (
+                                        <button
+                                            className="search-clear"
+                                            type="button"
+                                            aria-label="Clear search"
+                                            onClick={() => {
+                                                setSearchQuery("");
+                                                setShowSearchResults(false);
+                                                navigate(
+                                                    { pathname: location.pathname, search: "" },
+                                                    { replace: true }
+                                                );
+                                            }}
+                                        >
+                                            <i className="fas fa-times" />
+                                        </button>
+                                    )}
+                                    <button className="search-submit" type="submit" aria-label="Submit search">
+                                        <i className="fas fa-search" />
+                                    </button>
                                 </div>
-                            </div>
+                                {showSearchResults && normalizedQuery && (
+                                    <div className="search-results" id="dashboard-search-results">
+                                        <p className="search-results-label">Product search</p>
+                                        <p className="search-no-results">
+                                            Search product names, descriptions, brands, categories, prices, discounts, or tags.
+                                        </p>
+                                        <button
+                                            className="search-result search-product-result"
+                                            type="button"
+                                            onClick={handleSearchSubmit}
+                                        >
+                                            <i className="fas fa-box-open" />
+                                            <span>View products matching “{searchQuery.trim()}”</span>
+                                            <i className="fas fa-arrow-right search-result-arrow" />
+                                        </button>
+                                        <p className="search-keyboard-hint">Products update as you type. Press Enter to view results.</p>
+                                    </div>
+                                )}
+                            </form>
                         </div>
 
                         <div className="cart-wrap">
                             <button
                                 className="cart-button"
-                                onClick={() => setShowCart((prev) => !prev)}
+                                onClick={() => {
+                                    if (!showCart) setCheckoutStep("cart");
+                                    setShowCart((prev) => !prev);
+                                }}
                                 aria-label="Cart"
                             >
                                 <i className="fas fa-shopping-cart"></i>
@@ -129,44 +249,69 @@ function SideBar() {
                             {count > 0 && <span className="msg">{count}</span>}
                         </div>
 
-                        <div className="profile-menu-container">
-                            <div
+                        <div className="profile-menu-container" ref={profileMenuRef}>
+                            <button
+                                type="button"
                                 className="profile-trigger"
-                                onClick={() => setShowProfileMenu(!showProfileMenu)}
+                                onClick={() => setShowProfileMenu((previous) => !previous)}
+                                aria-label={showProfileMenu ? "Close account menu" : "Open account menu"}
+                                aria-expanded={showProfileMenu}
+                                aria-controls="profile-dropdown"
                             >
-                                <div className="avatar-circle">
-                                    <i className="fas fa-user"></i>
-                                </div>
-                                <span
-                                    className={`arrow ${showProfileMenu ? "open" : ""}`}
-                                >
-                                    ^
+                                <span className="avatar-circle" aria-hidden="true">
+                                    {profileInitials || <i className="fas fa-user" />}
                                 </span>
-                            </div>
+                                <span className={`arrow ${showProfileMenu ? "open" : ""}`} aria-hidden="true">
+                                    <i className="fas fa-chevron-down" />
+                                </span>
+                            </button>
 
                             {showProfileMenu && (
-                                <div className="dropdown-menu-custom">
-                                    <ul className="menu-list">
-                                        <li className="menu-item">
-                                            <i className="far fa-user"></i> My Profile
-                                        </li>
-                                        <li className="menu-item">
-                                            <i className="fas fa-tachometer-alt"></i> Dashboard
-                                        </li>
-                                        <li className="menu-item">
-                                            <i className="fas fa-cog"></i> Settings
-                                        </li>
-                                    </ul>
+                                <div className="dropdown-menu-custom" id="profile-dropdown">
+                                    <div className="profile-menu-header">
+                                        <span className="profile-menu-avatar">
+                                            {profileInitials || <i className="fas fa-user" />}
+                                        </span>
+                                        <div>
+                                            <strong>{profileName}</strong>
+                                            {user?.email && <small>{user.email}</small>}
+                                        </div>
+                                    </div>
 
-                                    <hr className="divider" />
-
-                                    <button
-                                        className="logout-action"
-                                        onClick={handleLogout}
-                                    >
-                                        <i className="fas fa-sign-out-alt"></i>
-                                        <span>Logout</span>
-                                    </button>
+                                    {user ? (
+                                        <>
+                                            <div className="menu-list">
+                                                <button className="menu-item" type="button" onClick={() => handleProfileNavigation("/Dashboard/about")}>
+                                                    <i className="far fa-user" />
+                                                    <span>My Profile</span>
+                                                </button>
+                                                <button className="menu-item" type="button" onClick={() => handleProfileNavigation("/Dashboard")}>
+                                                    <i className="fas fa-gauge-high" />
+                                                    <span>Dashboard</span>
+                                                </button>
+                                                <button className="menu-item" type="button" onClick={() => handleProfileNavigation("/Dashboard/settings")}>
+                                                    <i className="fas fa-gear" />
+                                                    <span>Settings</span>
+                                                </button>
+                                            </div>
+                                            <hr className="divider" />
+                                            <button className="logout-action" onClick={handleLogout}>
+                                                <i className="fas fa-sign-out-alt" />
+                                                <span>Logout</span>
+                                            </button>
+                                        </>
+                                    ) : (
+                                        <div className="menu-list">
+                                            <button className="menu-item" type="button" onClick={() => handleProfileNavigation("/SignIn")}>
+                                                <i className="fas fa-right-to-bracket" />
+                                                <span>Sign In</span>
+                                            </button>
+                                            <button className="menu-item" type="button" onClick={() => handleProfileNavigation("/SignUp")}>
+                                                <i className="fas fa-user-plus" />
+                                                <span>Create Account</span>
+                                            </button>
+                                        </div>
+                                    )}
                                 </div>
                             )}
                         </div>
@@ -177,6 +322,96 @@ function SideBar() {
                 <div className="content-area" style={{ padding: 0 }}>
                     {showCart ? (
                         <div className="cart-page">
+                            {checkoutStep === "payment" ? (
+                                <>
+                                    <div className="cart-page-header">
+                                        <h2>Choose payment method</h2>
+                                        <button
+                                            className="cart-back-btn"
+                                            onClick={() => setCheckoutStep("cart")}
+                                        >
+                                            <i className="fas fa-arrow-left"></i> Back to cart
+                                        </button>
+                                    </div>
+
+                                    <div className="payment-page-layout">
+                                        <section className="payment-methods-card">
+                                            <h3>Payment options</h3>
+                                            <p className="payment-methods-hint">
+                                                Select how you would like to pay.
+                                            </p>
+                                            <div className="payment-method-list" role="radiogroup" aria-label="Payment method">
+                                                <label className={`payment-method-option ${selectedPaymentMethod === "upi" ? "selected" : ""}`}>
+                                                    <input
+                                                        type="radio"
+                                                        name="payment-method"
+                                                        value="upi"
+                                                        checked={selectedPaymentMethod === "upi"}
+                                                        onChange={() => setSelectedPaymentMethod("upi")}
+                                                    />
+                                                    <i className="fas fa-mobile-alt payment-method-icon"></i>
+                                                    <span>
+                                                        <strong>UPI</strong>
+                                                        <small>Google Pay, PhonePe, Paytm, BHIM</small>
+                                                    </span>
+                                                </label>
+                                                <label className={`payment-method-option ${selectedPaymentMethod === "card" ? "selected" : ""}`}>
+                                                    <input
+                                                        type="radio"
+                                                        name="payment-method"
+                                                        value="card"
+                                                        checked={selectedPaymentMethod === "card"}
+                                                        onChange={() => setSelectedPaymentMethod("card")}
+                                                    />
+                                                    <i className="far fa-credit-card payment-method-icon"></i>
+                                                    <span>
+                                                        <strong>Credit or debit card</strong>
+                                                        <small>Visa, Mastercard, RuPay and more</small>
+                                                    </span>
+                                                </label>
+                                                <label className={`payment-method-option ${selectedPaymentMethod === "cod" ? "selected" : ""}`}>
+                                                    <input
+                                                        type="radio"
+                                                        name="payment-method"
+                                                        value="cod"
+                                                        checked={selectedPaymentMethod === "cod"}
+                                                        onChange={() => setSelectedPaymentMethod("cod")}
+                                                    />
+                                                    <i className="fas fa-money-bill-wave payment-method-icon"></i>
+                                                    <span>
+                                                        <strong>Cash on delivery</strong>
+                                                        <small>Pay when your order arrives</small>
+                                                    </span>
+                                                </label>
+                                            </div>
+                                        </section>
+
+                                        <aside className="price-details-card payment-total-card">
+                                            <h3 className="price-details-title">ORDER SUMMARY</h3>
+                                            <div className="price-row">
+                                                <span>Items ({count})</span>
+                                                <span>₹{totalPrice.toLocaleString("en-IN")}</span>
+                                            </div>
+                                            <div className="price-row green">
+                                                <span>Discount</span>
+                                                <span>− ₹{discount.toLocaleString("en-IN")}</span>
+                                            </div>
+                                            <div className="price-row">
+                                                <span>Platform Fee</span>
+                                                <span>₹{platformFee}</span>
+                                            </div>
+                                            <div className="price-row total">
+                                                <span>Total to pay</span>
+                                                <span>₹{finalAmount.toLocaleString("en-IN")}</span>
+                                            </div>
+                                            <div className="trust-badge">
+                                                <i className="fas fa-shield-alt"></i> Safe and Secure Payments
+                                            </div>
+                                        </aside>
+                                    </div>
+                                </>
+                            ) : (
+                                <>
                             <div className="cart-page-header">
                                 <h2>
                                     My Cart ({count} {count === 1 ? "item" : "items"})
@@ -196,7 +431,10 @@ function SideBar() {
                                     <p>Add items to it now.</p>
                                     <button
                                         className="shop-now-btn"
-                                        onClick={() => setShowCart(false)}
+                                        onClick={() => {
+                                            setCheckoutStep("cart");
+                                            setShowCart(false);
+                                        }}
                                     >
                                         Shop Now
                                     </button>
@@ -298,7 +536,10 @@ function SideBar() {
                                                 <span>Total</span>
                                                 <strong>₹{finalAmount.toLocaleString("en-IN")}</strong>
                                             </div>
-                                            <button className="place-order-btn">
+                                            <button
+                                                className="place-order-btn"
+                                                onClick={() => setCheckoutStep("payment")}
+                                            >
                                                 Place Order
                                             </button>
                                         </div>
@@ -332,7 +573,10 @@ function SideBar() {
                                         <div className="save-box">
                                             🎉 You will save ₹{(discount - platformFee).toLocaleString("en-IN")} on this order
                                         </div>
-                                        <button className="place-order-btn desktop-only">
+                                        <button
+                                            className="place-order-btn desktop-only"
+                                            onClick={() => setCheckoutStep("payment")}
+                                        >
                                             Place Order
                                         </button>
                                         <div className="trust-badge">
@@ -340,6 +584,8 @@ function SideBar() {
                                         </div>
                                     </aside>
                                 </div>
+                            )}
+                                </>
                             )}
                         </div>
                     ) : isDashboardHome ? (
@@ -357,6 +603,7 @@ function SideBar() {
                     )}
                 </div>
             </div>
+            </DashboardSearchContext.Provider>
         </div>
     );
 }

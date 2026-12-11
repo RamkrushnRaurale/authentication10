@@ -17,7 +17,7 @@ body {
 /* ============================================================
    LAYOUT
    ============================================================ */
-.container {
+.products-container {
     width: 100%;
     padding: 16px 12px;
     display: flex;
@@ -30,28 +30,109 @@ body {
     display: flex;
     flex-direction: column;
     border-radius: 10px;
-    background-color: antiquewhite;
+    background-color: transparent;
+}
+
+.category-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
 }
 
 .category-title {
     font-size: 18px;
     font-weight: 700;
     color: #212121;
-    padding: 5px 10px;
+    margin: 0;
+    padding: 5px 2px;
     text-transform: capitalize;
 }
 
-/* Mobile 2-Column Grid */
+.product-carousel-controls {
+    display: flex;
+    gap: 8px;
+}
+
+.product-carousel-controls button {
+    width: 34px;
+    height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid #dfe4ec;
+    border-radius: 50%;
+    background: #fff;
+    color: #334155;
+    cursor: pointer;
+    transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.product-carousel-controls button:hover {
+    border-color: #4f46e5;
+    background: #4f46e5;
+    color: #fff;
+}
+
+.product-carousel-controls button:focus-visible,
+.category-group:focus-visible {
+    outline: 3px solid rgba(99, 102, 241, 0.45);
+    outline-offset: 2px;
+}
+
+.product-search-summary {
+    margin: 0;
+    color: #53627a;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.product-search-empty {
+    padding: 48px 20px;
+    border-radius: 12px;
+    background: #fff;
+    color: #64748b;
+    text-align: center;
+}
+
+.product-search-empty i {
+    margin-bottom: 12px;
+    color: #818cf8;
+    font-size: 34px;
+}
+
+.product-search-empty h2 {
+    margin: 0 0 6px;
+    color: #334155;
+    font-size: 20px;
+}
+
+.product-search-empty p {
+    margin: 0;
+    font-size: 14px;
+}
+
 .category-group {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    display: flex;
     gap: 12px;
+    overflow-x: auto;
+    padding: 8px 2px 14px;
+    scroll-behavior: smooth;
+    scroll-snap-type: x mandatory;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+}
+
+.category-group::-webkit-scrollbar {
+    display: none;
 }
 
 /* ============================================================
    PRODUCT CARD (Flipkart Mobile Style)
    ============================================================ */
-.card {
+.product-card {
+    flex: 0 0 calc((100% - 12px) / 2);
+    min-width: 0;
     background: #ffffff;
     border-radius: 12px;
     overflow: hidden;
@@ -59,6 +140,7 @@ body {
     display: flex;
     flex-direction: column;
     position: relative;
+    scroll-snap-align: start;
     /* Optional subtle shadow */
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
 }
@@ -228,18 +310,17 @@ body {
    ============================================================ */
 @media (min-width: 768px) {
     .category-group {
-        grid-template-columns: repeat(3, 1fr);
-        /* 3 columns on tablet */
-        gap: 16px;
+        gap: 14px;
     }
 
-    .card {
+    .product-card {
+        flex-basis: calc((100% - 28px) / 3);
         border: 1px solid #e6e6e6;
         box-shadow: none;
         transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .card:hover {
+    .product-card:hover {
         transform: translateY(-4px);
         box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
     }
@@ -254,12 +335,27 @@ body {
 }
 
 @media (min-width: 1024px) {
-    .category-group {
-        grid-template-columns: repeat(4, 1fr);
-        /* 4 columns on desktop */
+    .product-card {
+        flex-basis: calc((100% - 42px) / 4);
     }
 
     .category-title {
         font-size: 22px;
+    }
+}
+
+@media (max-width: 480px) {
+    .product-card {
+        flex-basis: 84%;
+    }
+
+    .products-container {
+        padding-inline: 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .category-group {
+        scroll-behavior: auto;
     }
 }

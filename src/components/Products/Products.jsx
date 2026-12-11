@@ -1,7 +1,9 @@
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useEffect, useState, useMemo, useContext, useRef } from "react";
+import { useSearchParams } from "react-router-dom";
 import "./Products.css";
 import { useSelector, useDispatch } from "react-redux";
 import { increamentCart, decreamentCart } from "../cart/cartSlice";
+import DashboardSearchContext from "../Dashboard/DashboardSearchContext";
 
 // Group Products by Category (outside the component so useEffect has no missing dependency)
 const groupByCategory = (arr) => {
@@ -18,7 +20,13 @@ const groupByCategory = (arr) => {
 const Products = () => {
     const carts = useSelector((store) => store.cart.item);
     const dispatch = useDispatch();
+    const searchTerm = useContext(DashboardSearchContext);
+    const [searchParams] = useSearchParams();
     const [productsByCategory, setProductsByCategory] = useState({});
+    const categoryRefs = useRef({});
+    const normalizedSearch = (searchTerm || searchParams.get("search") || "")
+        .trim()
+        .toLowerCase();
 
     // Fast lookup for cart quantities
     const cartLookup = useMemo(() => {
@@ -28,6 +36,54 @@ const Products = () => {
         });
         return map;
     }, [carts]);
+
+    const filteredProductsByCategory = useMemo(() => {
+        if (!normalizedSearch) return productsByCategory;
+
+        return Object.entries(productsByCategory).reduce((filtered, [category, products]) => {
+            const matches = products.filter((product) => {
+                const searchableText = [
+                    product.title,
+                    product.description,
+                    product.category,
+                    product.brand,
+                    product.price,
+                    Math.floor(product.price * 1.5),
+                    `${Math.round(((Math.floor(product.price * 1.5) - product.price) / Math.floor(product.price * 1.5)) * 100)}% off`,
+                    "product category brand price mrp discount limited time deal add to cart seller",
+                    ...(product.tags || []),
+                ]
+                    .filter(Boolean)
+                    .join(" ")
+                    .toLowerCase();
+
+                return searchableText.includes(normalizedSearch);
+            });
+
+            if (matches.length > 0) filtered[category] = matches;
+            return filtered;
+        }, {});
+    }, [normalizedSearch, productsByCategory]);
+
+    const resultCount = useMemo(
+        () => Object.values(filteredProductsByCategory).reduce((total, products) => total + products.length, 0),
+        [filteredProductsByCategory]
+    );
+
+    const scrollCategory = (categoryName, direction) => {
+        const categoryElement = categoryRefs.current[categoryName];
+        if (categoryElement) {
+            const firstCard = categoryElement.firstElementChild;
+            const cardWidth = firstCard ? firstCard.getBoundingClientRect().width : categoryElement.clientWidth;
+            const cardGap = Number.parseFloat(window.getComputedStyle(categoryElement).columnGap) || 0;
+            const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+            categoryElement.scrollBy({
+                left: direction * (cardWidth + cardGap),
+                behavior: reduceMotion ? "auto" : "smooth",
+            });
+        }
+    };
 
     // Fetch API (defined inside useEffect so the dependency array is complete)
     useEffect(() => {
@@ -45,14 +101,53 @@ const Products = () => {
     }, []);
 
     return (
-        <div className="container">
-            {Object.entries(productsByCategory).map(([categoryName, products]) => (
+        <div className="products-container">
+            {normalizedSearch && (
+                <p className="product-search-summary" role="status">
+                    {resultCount === 0
+                        ? `No products found for “${searchTerm || searchParams.get("search")}”.`
+                        : `${resultCount} product${resultCount === 1 ? "" : "s"} found for “${searchTerm || searchParams.get("search")}”.`}
+                </p>
+            )}
+            {normalizedSearch && resultCount === 0 && Object.keys(productsByCategory).length > 0 && (
+                <div className="product-search-empty">
+                    <i className="fas fa-magnifying-glass" />
+                    <h2>No matching products</h2>
+                    <p>Try a different product name, brand, or category.</p>
+                </div>
+            )}
+            {Object.entries(filteredProductsByCategory).map(([categoryName, products]) => (
                 <div className="category-block" key={categoryName}>
-                    <h1 className="category-title">
-                        {categoryName.replace("-", " ")}
-                    </h1>
+                    <div className="category-heading">
+                        <h2 className="category-title">{categoryName.replace("-", " ")}</h2>
+                        {products.length > 1 && (
+                            <div className="product-carousel-controls" aria-label={`${categoryName} carousel controls`}>
+                                <button
+                                    type="button"
+                                    aria-label={`Scroll ${categoryName} products left`}
+                                    onClick={() => scrollCategory(categoryName, -1)}
+                                >
+                                    <i className="fas fa-chevron-left" />
+                                </button>
+                                <button
+                                    type="button"
+                                    aria-label={`Scroll ${categoryName} products right`}
+                                    onClick={() => scrollCategory(categoryName, 1)}
+                                >
+                                    <i className="fas fa-chevron-right" />
+                                </button>
+                            </div>
+                        )}
+                    </div>
 
-                    <div className="category-group">
+                    <div
+                        className="category-group"
+                        ref={(element) => {
+                            categoryRefs.current[categoryName] = element;
+                        }}
+                        tabIndex={0}
+                        aria-label={`${categoryName.replace("-", " ")} products carousel`}
+                    >
                         {products.map((product) => {
                             const count = cartLookup[product.id] || 0;
                             // Calculate a fake MRP and discount for the UI
@@ -60,7 +155,7 @@ const Products = () => {
                             const discountPercent = Math.round(((mrp - product.price) / mrp) * 100);
 
                             return (
-                                <div className="card" key={product.id}>
+                                <div className="product-card" key={product.id}>
                                     {/* Image Area */}
                                     <div className="image-wrap">
                                         <img
