@@ -1,0 +1,109 @@
+@media (max-width: 768px), (max-height: 600px) {
+    .auth-viewport {
+        position: fixed !important;
+        inset: 0;
+        width: 100%;
+        height: 100vh !important;
+        height: 100dvh !important;
+        min-height: 0 !important;
+        overflow: hidden !important;
+        padding: 8px !important;
+        box-sizing: border-box !important;
+    }
+
+    .auth-signup-viewport > .register-body {
+        height: 100%;
+        min-height: 0 !important;
+        padding: 0 !important;
+        align-items: center !important;
+    }
+
+    .auth-signin-card {
+        width: min(100%, 340px) !important;
+        padding: 18px !important;
+        box-sizing: border-box;
+    }
+
+    .auth-signin-card .hello {
+        font-size: 26px !important;
+    }
+
+    .auth-signin-card .welcome {
+        font-size: 23px !important;
+    }
+
+    .auth-signin-card form > div {
+        margin-top: 14px !important;
+        padding: 10px !important;
+    }
+
+    .auth-signin-card form > .options {
+        padding: 0 !important;
+    }
+
+    .auth-signin-card form > button {
+        margin-top: 16px !important;
+        padding: 10px !important;
+    }
+
+    .auth-signin-card .signupText {
+        margin-top: 14px !important;
+    }
+
+    .auth-signup-viewport .register-main {
+        padding: 16px 18px !important;
+    }
+
+    .auth-signup-viewport .register-main h1 {
+        margin-bottom: 10px;
+    }
+
+    .auth-signup-viewport .register-main p {
+        font-size: 14px;
+        margin: 6px 0 3px;
+    }
+
+    .auth-signup-viewport .register-main input:not(.password-input-field) {
+        height: 40px;
+    }
+
+    .auth-signup-viewport .custom-password-container {
+        height: 42px;
+    }
+
+    .auth-signup-viewport .register-main > br {
+        display: none;
+    }
+
+    .auth-signup-viewport .register-main button:not(.eye-icon-btn) {
+        height: 40px;
+        margin: 8px 0 !important;
+    }
+
+    .auth-signup-viewport .register-main p[style] {
+        margin-top: 4px;
+    }
+
+    .auth-forgot-card {
+        width: min(100%, 350px) !important;
+        padding: 20px !important;
+        box-sizing: border-box;
+    }
+
+    .auth-forgot-card h1 {
+        font-size: 25px;
+    }
+
+    .auth-forgot-card form > div {
+        padding: 10px !important;
+    }
+
+    .auth-forgot-card form > button {
+        margin-top: 14px !important;
+        padding: 10px !important;
+    }
+
+    .auth-forgot-card > div:last-child {
+        margin-top: 14px !important;
+    }
+}

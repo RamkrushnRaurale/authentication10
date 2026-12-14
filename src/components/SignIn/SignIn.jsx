@@ -7,6 +7,7 @@ import eyeOff from "../Assets/Images/eye-off.png";
 import MailIcon from "../Assets/Images/MailIcon.png";
 
 import api from "./Api";
+import "../AuthPages.css";
 
 export default function SignIn() {
   const [username, setUsername] = useState("");
@@ -18,11 +19,11 @@ export default function SignIn() {
   const { login } = useAuth();
   const navigate = useNavigate();
 
-  const goToDashboard = () => {
+  const goToProfile = () => {
     setTimeout(() => {
-      navigate("/Dashboard");
+      navigate("/Dashboard/about");
       setLoading(false);
-    }, 2500);
+    }, 1000);
   };
 
   const showSignUpMessage = (redirect = false) => {
@@ -51,7 +52,7 @@ export default function SignIn() {
       const { accessToken, refreshToken, user } = response.data;
       login(accessToken, refreshToken, user);
 
-      goToDashboard();
+      goToProfile();
     } catch (err) {
       console.log("Login Error:", err);
 
@@ -66,7 +67,7 @@ export default function SignIn() {
           };
 
           login("offline-access-token", "offline-refresh-token", offlineUser);
-          goToDashboard();
+          goToProfile();
           return;
         }
 
@@ -144,14 +145,14 @@ export default function SignIn() {
       {message && <div style={styles.message}>{message}</div>}
 
       {/* ================= LOGIN PAGE ================= */}
-      <div style={styles.container}>
+      <div className="auth-viewport auth-signin-viewport" style={styles.container}>
         {/* Live Background Elements */}
         <div style={styles.gridOverlay} />
         <div style={styles.orb1} />
         <div style={styles.orb2} />
 
         {/* ORIGINAL CARD - UNTOUCHED */}
-        <div style={styles.card}>
+        <div className="auth-signin-card" style={styles.card}>
           <h1 style={styles.hello}>Hello there,</h1>
           <h2 style={styles.welcome}>Welcome!</h2>
 

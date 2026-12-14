@@ -36,16 +36,16 @@ export default function SideBarMenu({ closeMobileDrawer }) {
         <div className="sidebar-menu-layout">
             <ul className="sidebar-nav">
                 <li className="sidebar-item">
-                    <Link className="sidebar-link" to="/Dashboard" onClick={closeMobileDrawer}>
+                    <Link className="sidebar-link" to="/Dashboard/about" onClick={closeMobileDrawer}>
                         <img src={LogoImg} alt="Logo" className="sidebar-logo" />
-                        <span className="sidebar-text">My App</span>
+                        <span className="sidebar-text">MyApp</span>
                     </Link>
                 </li>
 
                 <li className="sidebar-item">
                     <NavLink className="sidebar-link" to="/Dashboard" end onClick={closeMobileDrawer}>
                         <i className="fas fa-home"></i>
-                        <span className="sidebar-text">Dashboard</span>
+                        <span className="sidebar-text">Ecommerce Cart</span>
                     </NavLink>
                 </li>
 

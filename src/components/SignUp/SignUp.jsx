@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 
 import api from "../SignIn/Api";
+import "../AuthPages.css";
 
 import "./SignUp.css";
 
@@ -79,7 +80,7 @@ function SignUp() {
             `}</style>
 
             {/* ================= LIVE BACKGROUND WRAPPER ================= */}
-            <div style={{
+            <div className="auth-viewport auth-signup-viewport" style={{
                 minHeight: "100vh",
                 display: "flex",
                 justifyContent: "center",

@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import MailIcon from "../Assets/Images/MailIcon.png";
 import api from "./Api";
+import "../AuthPages.css";
 
 export default function ForgotPassword() {
     const [email, setEmail] = useState("");
@@ -56,14 +57,14 @@ export default function ForgotPassword() {
                 }
             `}</style>
 
-            <div style={styles.container}>
+            <div className="auth-viewport auth-forgot-viewport" style={styles.container}>
                 {/* Grid Texture */}
                 <div style={styles.gridOverlay} />
                 {/* Orbs */}
                 <div style={styles.orb1} />
                 <div style={styles.orb2} />
 
-                <div style={styles.card}>
+                <div className="auth-forgot-card" style={styles.card}>
                     <h1 style={styles.heading}>Forgot Password</h1>
 
                     <p style={styles.text}>

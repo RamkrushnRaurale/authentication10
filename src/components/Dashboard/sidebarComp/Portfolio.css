@@ -244,19 +244,18 @@
 }
 
 .home-code {
-  padding: 12px;
+  padding: 10px 40px;
   border-radius: 9px;
   background: #111827;
-  color: #e5e7eb;
   text-align: left;
   font-family: Consolas, monospace;
-  font-size: 11px;
+  font-size: 15px;
   white-space: nowrap;
   overflow: hidden;
 }
 
 .home-code-purple { color: #c4b5fd; }
-.home-code-blue { color: #7dd3fc; }
+.home-code-blue { color: #ffffff; }
 .home-code-green { color: #86efac; }
 
 .home-orbit {
