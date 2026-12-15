@@ -1,7 +1,14 @@
 import axios from "axios";
 
+const apiBaseUrl =
+    process.env.REACT_APP_API_URL ||
+    "https://authentication-backend-yjce.onrender.com/";
+const normalizedApiBaseUrl = apiBaseUrl.endsWith("/")
+    ? apiBaseUrl
+    : `${apiBaseUrl}/`;
+
 const api = axios.create({
-    baseURL: "https://authentication-backend-yjce.onrender.com/",
+    baseURL: normalizedApiBaseUrl,
 });
 
 /* ================= REQUEST INTERCEPTOR ================= */
@@ -67,7 +74,7 @@ api.interceptors.response.use(
 
                 const response =
                     await axios.post(
-                        "http://localhost:5000/refresh-token",
+                        `${api.defaults.baseURL}refresh-token`,
                         {
                             refreshToken,
                         }

@@ -1,0 +1,245 @@
+.order-tracking-page {
+    min-height: 100%;
+    padding: 28px;
+    background: #f1f3f6;
+    color: #212121;
+}
+
+.tracking-header,
+.tracking-card,
+.tracking-error {
+    border-radius: 8px;
+    background: #fff;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+}
+
+.tracking-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 22px 24px;
+    margin-bottom: 18px;
+}
+
+.tracking-eyebrow {
+    margin: 0 0 6px;
+    color: #2874f0;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.tracking-header h1 {
+    margin: 0 0 8px;
+    font-size: 1.5rem;
+}
+
+.tracking-header p:last-child {
+    margin: 0;
+    color: #606770;
+}
+
+.tracking-status {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: #e8f5e9;
+    color: #24733b;
+    font-size: 0.85rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.tracking-status.awaiting_payment {
+    background: #fff4e5;
+    color: #9a5b00;
+}
+
+.tracking-payment-success {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 18px;
+    padding: 14px 18px;
+    border: 1px solid #b7dfc1;
+    border-radius: 8px;
+    background: #e8f5e9;
+    color: #24733b;
+    font-weight: 600;
+}
+
+.tracking-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(280px, 360px);
+    align-items: start;
+    gap: 18px;
+}
+
+.tracking-card {
+    padding: 22px;
+}
+
+.tracking-card h2 {
+    margin: 0 0 20px;
+    font-size: 1.1rem;
+}
+
+.tracking-timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.tracking-timeline li {
+    position: relative;
+    display: flex;
+    min-height: 64px;
+    gap: 14px;
+    color: #7a7f87;
+}
+
+.tracking-timeline li:not(:last-child)::after {
+    position: absolute;
+    top: 24px;
+    bottom: 0;
+    left: 10px;
+    width: 2px;
+    background: #e1e5eb;
+    content: "";
+}
+
+.tracking-timeline li.complete {
+    color: #24733b;
+}
+
+.tracking-timeline li.complete:not(:last-child)::after {
+    background: #48a868;
+}
+
+.tracking-step-marker {
+    z-index: 1;
+    display: grid;
+    width: 22px;
+    height: 22px;
+    flex: 0 0 22px;
+    place-items: center;
+    border: 2px solid #c8cdd4;
+    border-radius: 50%;
+    background: #fff;
+    font-size: 0.65rem;
+}
+
+.complete .tracking-step-marker {
+    border-color: #48a868;
+    background: #48a868;
+    color: #fff;
+}
+
+.tracking-timeline li div {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+}
+
+.tracking-timeline small {
+    color: #7a7f87;
+}
+
+.tracking-note {
+    margin: 8px 0 0;
+    padding: 12px;
+    border-radius: 6px;
+    background: #f5f8ff;
+    color: #4c5c75;
+    font-size: 0.9rem;
+    line-height: 1.5;
+}
+
+.tracking-order-summary ul {
+    list-style: none;
+    display: grid;
+    gap: 14px;
+    margin: 0;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #e8eaed;
+}
+
+.tracking-order-summary li,
+.tracking-total {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.tracking-order-summary li span {
+    color: #555b64;
+}
+
+.tracking-order-summary li strong,
+.tracking-total strong {
+    white-space: nowrap;
+}
+
+.tracking-total {
+    padding-top: 16px;
+    font-size: 1.05rem;
+}
+
+.tracking-payment-method {
+    margin: 12px 0 0;
+    color: #606770;
+    font-size: 0.9rem;
+}
+
+.tracking-continue-button,
+.tracking-error button {
+    margin-top: 18px;
+    padding: 11px 18px;
+    border: 0;
+    border-radius: 5px;
+    background: #2874f0;
+    color: #fff;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.tracking-loading,
+.tracking-error {
+    padding: 24px;
+}
+
+.tracking-error h1 {
+    margin-top: 0;
+    font-size: 1.25rem;
+}
+
+.tracking-error p {
+    color: #606770;
+}
+
+@media (max-width: 760px) {
+    .order-tracking-page {
+        padding: 16px;
+    }
+
+    .tracking-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 480px) {
+    .tracking-header {
+        align-items: flex-start;
+        flex-direction: column;
+        padding: 18px;
+    }
+
+    .tracking-header h1 {
+        font-size: 1.25rem;
+    }
+
+    .tracking-card {
+        padding: 18px;
+    }
+}

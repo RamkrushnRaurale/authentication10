@@ -10,6 +10,7 @@ import ResetPassword from "./components/SignIn/ResetPassword";
 // Layout & Pages
 import SideBar from "./components/Dashboard/SideBar"; 
 import Dashboard from "./components/Dashboard/Dashboard";
+import OrderTracking from "./components/Dashboard/OrderTracking";
 import TextArea from "./components/Dashboard/TextArea";
 import Products from "./components/Products/Products";
 import ContactUs from "./components/Dashboard/sidebarComp/ContactUs";
@@ -40,6 +41,7 @@ function App() {
             <Route path="Home" element={<AboutUs />} />
             <Route path="TextArea" element={<TextArea />} />
             <Route path="Products" element={<Products />} />
+            <Route path="orders/:orderId" element={<OrderTracking />} />
 
             {/* Submenu Routes */}
             <Route path="services/web" element={<InfoPage type="web" />} />

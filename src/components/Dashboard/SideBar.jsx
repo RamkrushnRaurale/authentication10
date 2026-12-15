@@ -8,11 +8,32 @@ import Slider from "./Slider";
 import Products from "../Products/Products";
 
 import { useSelector, useDispatch } from "react-redux";
-import { increamentCart, decreamentCart } from "../cart/cartSlice";
+import { increamentCart, decreamentCart, clearCart } from "../cart/cartSlice";
 import { useAuth } from "../SignIn/AuthContext";
+import api from "../SignIn/Api";
 
 import SideBarMenu from "./SideBarMenu";
 import DashboardSearchContext from "./DashboardSearchContext";
+
+const loadRazorpayCheckout = () =>
+    new Promise((resolve, reject) => {
+        if (window.Razorpay) {
+            resolve();
+            return;
+        }
+
+        const script = document.createElement("script");
+        script.src = "https://checkout.razorpay.com/v1/checkout.js";
+        script.onload = () => {
+            if (window.Razorpay) {
+                resolve();
+            } else {
+                reject(new Error("Razorpay checkout could not be loaded"));
+            }
+        };
+        script.onerror = () => reject(new Error("Unable to load Razorpay checkout"));
+        document.body.appendChild(script);
+    });
 
 function SideBar() {
     const carts = useSelector((store) => store.cart.item);
@@ -26,6 +47,8 @@ function SideBar() {
     const [showCart, setShowCart] = useState(false);
     const [checkoutStep, setCheckoutStep] = useState("cart");
     const [selectedPaymentMethod, setSelectedPaymentMethod] = useState("");
+    const [paymentProcessing, setPaymentProcessing] = useState(false);
+    const [paymentError, setPaymentError] = useState("");
     const [showProfileMenu, setShowProfileMenu] = useState(false);
     const [searchQuery, setSearchQuery] = useState(
         () => new URLSearchParams(window.location.search).get("search") || ""
@@ -58,6 +81,8 @@ function SideBar() {
         setShowProfileMenu(false);
         setShowCart(false);
         setCheckoutStep("cart");
+        setPaymentProcessing(false);
+        setPaymentError("");
     }, [location.pathname]);
 
     useEffect(() => {
@@ -120,6 +145,79 @@ function SideBar() {
         setShowProfileMenu(false);
         setShowCart(false);
         navigate(path);
+    };
+
+    const handlePlaceOrder = async () => {
+        if (!selectedPaymentMethod) {
+            setPaymentError("Choose a payment method to continue.");
+            return;
+        }
+
+        setPaymentError("");
+        setPaymentProcessing(true);
+        const items = carts.map(({ productId, quantity }) => ({ productId, quantity }));
+
+        try {
+            if (selectedPaymentMethod === "cod") {
+                const { data } = await api.post("/orders/cod", { items });
+                dispatch(clearCart());
+                setShowCart(false);
+                setCheckoutStep("cart");
+                setPaymentProcessing(false);
+                navigate(`/Dashboard/orders/${encodeURIComponent(data.orderId)}`);
+                return;
+            }
+
+            await loadRazorpayCheckout();
+            const { data: razorpayOrder } = await api.post("/payments/create-order", { items });
+            const checkout = new window.Razorpay({
+                key: razorpayOrder.keyId,
+                amount: razorpayOrder.amount,
+                currency: razorpayOrder.currency,
+                name: "MyApp",
+                description: "Secure order payment",
+                order_id: razorpayOrder.orderId,
+                prefill: {
+                    name: user?.username || user?.name || "",
+                    email: user?.email || "",
+                },
+                theme: { color: "#2874f0" },
+                handler: async (paymentResponse) => {
+                    try {
+                        const { data: verifiedOrder } = await api.post(
+                            "/payments/verify",
+                            paymentResponse
+                        );
+                        dispatch(clearCart());
+                        setShowCart(false);
+                        setCheckoutStep("cart");
+                        setPaymentProcessing(false);
+                        navigate(`/Dashboard/orders/${encodeURIComponent(verifiedOrder.orderId)}`);
+                    } catch (error) {
+                        setPaymentError(
+                            error.response?.data?.message || "Payment was received but could not be verified. Contact support before retrying."
+                        );
+                        setPaymentProcessing(false);
+                    }
+                },
+                modal: {
+                    ondismiss: () => setPaymentProcessing(false),
+                },
+            });
+
+            checkout.on("payment.failed", (response) => {
+                setPaymentError(
+                    response.error?.description || "Payment failed. Please try again."
+                );
+                setPaymentProcessing(false);
+            });
+            checkout.open();
+        } catch (error) {
+            setPaymentError(
+                error.response?.data?.message || error.message || "Unable to start checkout."
+            );
+            setPaymentProcessing(false);
+        }
     };
 
     const count = useMemo(
@@ -341,32 +439,21 @@ function SideBar() {
                                                 Select how you would like to pay.
                                             </p>
                                             <div className="payment-method-list" role="radiogroup" aria-label="Payment method">
-                                                <label className={`payment-method-option ${selectedPaymentMethod === "upi" ? "selected" : ""}`}>
+                                                <label className={`payment-method-option ${selectedPaymentMethod === "razorpay" ? "selected" : ""}`}>
                                                     <input
                                                         type="radio"
                                                         name="payment-method"
-                                                        value="upi"
-                                                        checked={selectedPaymentMethod === "upi"}
-                                                        onChange={() => setSelectedPaymentMethod("upi")}
+                                                        value="razorpay"
+                                                        checked={selectedPaymentMethod === "razorpay"}
+                                                        onChange={() => {
+                                                            setSelectedPaymentMethod("razorpay");
+                                                            setPaymentError("");
+                                                        }}
                                                     />
-                                                    <i className="fas fa-mobile-alt payment-method-icon"></i>
+                                                    <i className="fas fa-shield-alt payment-method-icon"></i>
                                                     <span>
-                                                        <strong>UPI</strong>
-                                                        <small>Google Pay, PhonePe, Paytm, BHIM</small>
-                                                    </span>
-                                                </label>
-                                                <label className={`payment-method-option ${selectedPaymentMethod === "card" ? "selected" : ""}`}>
-                                                    <input
-                                                        type="radio"
-                                                        name="payment-method"
-                                                        value="card"
-                                                        checked={selectedPaymentMethod === "card"}
-                                                        onChange={() => setSelectedPaymentMethod("card")}
-                                                    />
-                                                    <i className="far fa-credit-card payment-method-icon"></i>
-                                                    <span>
-                                                        <strong>Credit or debit card</strong>
-                                                        <small>Visa, Mastercard, RuPay and more</small>
+                                                        <strong>Online payment with Razorpay</strong>
+                                                        <small>Choose UPI, card, or other supported methods securely at checkout</small>
                                                     </span>
                                                 </label>
                                                 <label className={`payment-method-option ${selectedPaymentMethod === "cod" ? "selected" : ""}`}>
@@ -375,7 +462,10 @@ function SideBar() {
                                                         name="payment-method"
                                                         value="cod"
                                                         checked={selectedPaymentMethod === "cod"}
-                                                        onChange={() => setSelectedPaymentMethod("cod")}
+                                                        onChange={() => {
+                                                            setSelectedPaymentMethod("cod");
+                                                            setPaymentError("");
+                                                        }}
                                                     />
                                                     <i className="fas fa-money-bill-wave payment-method-icon"></i>
                                                     <span>
@@ -384,6 +474,9 @@ function SideBar() {
                                                     </span>
                                                 </label>
                                             </div>
+                                            {paymentError && (
+                                                <p className="checkout-error" role="alert">{paymentError}</p>
+                                            )}
                                         </section>
 
                                         <aside className="price-details-card payment-total-card">
@@ -407,6 +500,18 @@ function SideBar() {
                                             <div className="trust-badge">
                                                 <i className="fas fa-shield-alt"></i> Safe and Secure Payments
                                             </div>
+                                            <button
+                                                className="place-order-btn payment-action-btn"
+                                                type="button"
+                                                onClick={handlePlaceOrder}
+                                                disabled={!selectedPaymentMethod || paymentProcessing}
+                                            >
+                                                {paymentProcessing
+                                                    ? "Processing..."
+                                                    : selectedPaymentMethod === "cod"
+                                                        ? "Place cash-on-delivery order"
+                                                        : "Continue to secure payment"}
+                                            </button>
                                         </aside>
                                     </div>
                                 </>

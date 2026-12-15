@@ -1530,6 +1530,27 @@ body {
     position: sticky;
 }
 
+.payment-action-btn {
+    width: 100%;
+    margin-top: 14px;
+}
+
+.payment-action-btn:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.checkout-error {
+    margin: 14px 0 0;
+    padding: 11px 12px;
+    border: 1px solid #f1b8b8;
+    border-radius: 6px;
+    background: #fff3f3;
+    color: #a32121;
+    font-size: 0.9rem;
+    line-height: 1.45;
+}
+
 @media (max-width: 900px) {
     .payment-page-layout {
         grid-template-columns: 1fr;
